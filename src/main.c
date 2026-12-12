@@ -14,17 +14,30 @@
 #include "ranking.h"
 
 
-// Volta a partida para o comeco (andar 1, vidas cheias, cronometro zerado).
-// Usada pela tecla R e pelo clique em "TENTAR DE NOVO" no game over.
-static void reiniciarPartida(Jogo *jogo) {
+// Reseta o estado do jogador (vidas cheias, sem bateria nem efeitos ativos).
+static void resetarJogador(Jogo *jogo) {
     jogo->jogador.vidas = VIDAS_INICIAIS;
     jogo->jogador.bateria = 0;
     jogo->jogador.tempoLanterna = 0.0f;
     jogo->jogador.tempoInvulneravel = 0.0f;
     jogo->jogador.tempoCurtoCircuito = 0.0f;
-    jogo->tempoJogo = 0.0f;
     jogo->telaAtual = TELA_NORMAL;
+}
+
+// Volta a partida para o comeco (andar 1, cronometro zerado).
+// Usada ao voltar para o menu inicial: la comeca uma partida nova.
+static void reiniciarPartida(Jogo *jogo) {
+    resetarJogador(jogo);
+    jogo->tempoJogo = 0.0f;
     mapaCarregarAndar(jogo, 1);
+}
+
+// Recomeca o andar em que o jogador morreu (mapa, robos e itens do zero).
+// Usada pela tecla R e pelo clique em "TENTAR DE NOVO" no game over.
+// O cronometro NAO zera: o tempo perdido conta no ranking.
+static void reiniciarAndar(Jogo *jogo) {
+    resetarJogador(jogo);
+    mapaCarregarAndar(jogo, jogo->andarAtual);
 }
 
 
@@ -342,7 +355,7 @@ int main(void) {
             if (jogo.telaAtual == TELA_GAME_OVER) {
                 AcaoTela acao = desenharTelaGameOver(&jogo);
                 if (IsKeyPressed(KEY_R) || acao == ACAO_REINICIAR) {
-                    reiniciarPartida(&jogo);
+                    reiniciarAndar(&jogo);
                     inicioLuz = GetTime(); // a luz acende de novo ao recomecar
                 } else if (acao == ACAO_MENU) {
                     voltarMenu = true;

@@ -34,13 +34,13 @@ void robosAdicionar(Robo **cabeca, Posicao posicao, TipoRobo tipo, int andar) {
     novo->tempoFugindo = 0.0f;
 
     if (tipo == ROBO_ROXO) {
-        novo->velocidade = 1.4f + (andar - 1) * 0.15f;
+        novo->velocidade = 1.3f + (andar - 1) * 0.15f;
     } else if (tipo == ROBO_LARANJA) {
-        novo->velocidade = 4.8f + (andar - 1) * 0.3f;
+        novo->velocidade = 4.3f + (andar - 1) * 0.3f;
     } else if (tipo == ROBO_VERMELHO) {
-        novo->velocidade = 4.5f + (andar - 1) * 0.3f;
+        novo->velocidade = 4.0f + (andar - 1) * 0.3f;
     } else {
-        novo->velocidade = 4.4f + (andar - 1) * 0.25f;
+        novo->velocidade = 3.9f + (andar - 1) * 0.25f;
     }
 
     novo->next = *cabeca;
