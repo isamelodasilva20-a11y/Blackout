@@ -1,49 +1,47 @@
-1;Quantos jogadores de cada time\nficam em quadra no volei?\nA) 5\nB) 6\nC) 7\nD) 11;B
+1;Quantos dias tem\numa semana?\nA) 5\nB) 6\nC) 7\nD) 8;C
 
-1;Qual pais e o maior produtor\nde cafe do mundo?\nA) Colombia\nB) Vietna\nC) Etiopia\nD) Brasil;D
+1;Qual animal e conhecido\ncomo o rei da selva?\nA) Leao\nB) Tigre\nC) Elefante\nD) Girafa;A
 
-1;Quantas Copas do Mundo a\nselecao masculina do Brasil\nja venceu?\nA) 5\nB) 4\nC) 6\nD) 3;A
+1;Quantas patas tem\numa aranha?\nA) 6\nB) 8\nC) 10\nD) 4;B
 
-1;Em que ano foi lancado\no primeiro iPhone?\nA) 2005\nB) 2009\nC) 2007\nD) 2010;C
+1;Qual e a capital\ndo Brasil?\nA) Rio de Janeiro\nB) Sao Paulo\nC) Salvador\nD) Brasilia;D
 
-1;Qual e a moeda oficial\ndo Japao?\nA) Yuan\nB) Won\nC) Rupia\nD) Iene;D
+1;Quantos meses tem\num ano?\nA) 10\nB) 12\nC) 11\nD) 13;B
 
-1;Quantas cordas tem um\nviolao tradicional?\nA) 4\nB) 5\nC) 6\nD) 7;C
+1;Que cor surge ao misturar\nazul com amarelo?\nA) Verde\nB) Roxo\nC) Laranja\nD) Marrom;A
 
-1;Quantas casas tem um\ntabuleiro de xadrez?\nA) 64\nB) 49\nC) 36\nD) 81;A
+1;Quantos jogadores de cada time\nficam em campo no futebol?\nA) 9\nB) 10\nC) 12\nD) 11;D
 
-1;Qual app de mensagens tem\num fantasma como icone?\nA) Telegram\nB) Snapchat\nC) Discord\nD) Signal;B
+1;Em qual estacao do ano as\nfolhas costumam cair?\nA) Verao\nB) Primavera\nC) Outono\nD) Inverno;C
 
-2;Qual instrumento da a nota\npara a orquestra afinar?\nA) Violino\nB) Oboe\nC) Piano\nD) Flauta;B
+2;Qual e o maior planeta\ndo Sistema Solar?\nA) Terra\nB) Marte\nC) Jupiter\nD) Saturno;C
 
-2;Quantos pontos vale um\ntouchdown no futebol\namericano?\nA) 3\nB) 6\nC) 7\nD) 2;B
+2;Qual e o maior oceano\ndo mundo?\nA) Atlantico\nB) Pacifico\nC) Indico\nD) Artico;B
 
-2;De qual pais vem o queijo\nparmesao original?\nA) Franca\nB) Suica\nC) Italia\nD) Holanda;C
+2;Qual e o maior pais do\nmundo em territorio?\nA) Russia\nB) China\nC) Canada\nD) Brasil;A
 
-2;Quem fundou a Microsoft\nao lado de Paul Allen?\nA) Steve Jobs\nB) Elon Musk\nC) Larry Page\nD) Bill Gates;D
+2;Quem pintou a Mona Lisa?\nA) Van Gogh\nB) Picasso\nC) Michelangelo\nD) Leonardo da Vinci;D
 
-2;Qual cidade sediou os Jogos\nOlimpicos de 2016?\nA) Rio de Janeiro\nB) Londres\nC) Toquio\nD) Pequim;A
+2;Qual gas as plantas liberam\nna fotossintese?\nA) Oxigenio\nB) Gas carbonico\nC) Nitrogenio\nD) Helio;A
 
-2;Quantos jogadores de cada time\nficam em quadra no basquete?\nA) 5\nB) 6\nC) 7\nD) 4;A
+2;Qual e o maior animal\ndo mundo?\nA) Elefante\nB) Tubarao-branco\nC) Girafa\nD) Baleia-azul;D
 
-2;Qual idioma tem mais falantes\nnativos no mundo?\nA) Ingles\nB) Espanhol\nC) Mandarim\nD) Hindi;C
+2;Em qual pais ficam as\npiramides de Gize?\nA) Mexico\nB) Egito\nC) Grecia\nD) India;B
 
-2;Qual rede social ficou famosa\npelo limite de 140 caracteres?\nA) Facebook\nB) Twitter\nC) Orkut\nD) Tumblr;B
+2;Quantos lados tem\num hexagono?\nA) 5\nB) 8\nC) 6\nD) 7;C
 
-3;Qual pais tem mais fusos\nhorarios, contando seus\nterritorios?\nA) Russia\nB) Estados Unidos\nC) China\nD) Franca;D
+3;Qual e o planeta mais\nproximo do Sol?\nA) Venus\nB) Mercurio\nC) Marte\nD) Terra;B
 
-3;Em que ano foi disputada a\nprimeira Copa do Mundo?\nA) 1922\nB) 1930\nC) 1950\nD) 1934;B
+3;Qual e a formula\nquimica da agua?\nA) H2O\nB) CO2\nC) O2\nD) NaCl;A
 
-3;Qual moeda digital foi criada\npor Satoshi Nakamoto?\nA) Ethereum\nB) Dogecoin\nC) Litecoin\nD) Bitcoin;D
+3;Quem escreveu o livro\nDom Casmurro?\nA) Jorge Amado\nB) Monteiro Lobato\nC) Machado de Assis\nD) Clarice Lispector;C
 
-3;Qual pais tem o maior numero\nde ilhas do mundo?\nA) Filipinas\nB) Suecia\nC) Indonesia\nD) Japao;B
+3;Em que ano os portugueses\nchegaram ao Brasil?\nA) 1500\nB) 1492\nC) 1822\nD) 1889;A
 
-3;De que pais e a fabricante\nde celulares Nokia?\nA) Suecia\nB) Finlandia\nC) Japao\nD) Coreia do Sul;B
+3;Quantos ossos tem o corpo\nde um adulto?\nA) 150\nB) 300\nC) 250\nD) 206;D
 
-3;Quantas teclas tem um\npiano padrao?\nA) 88\nB) 76\nC) 92\nD) 104;A
+3;Qual e a capital\nda Argentina?\nA) Santiago\nB) Montevideu\nC) Lima\nD) Buenos Aires;D
 
-3;Que bebida so pode ter esse\nnome se vier de uma regiao\nespecifica da Franca?\nA) Prosecco\nB) Cava\nC) Champagne\nD) Lambrusco;C
+3;Quanto e 7 x 8?\nA) 54\nB) 56\nC) 64\nD) 48;B
 
-3;Qual e o recorde mundial\ndos 100 metros rasos?\nA) 9,58 s\nB) 9,85 s\nC) 10,02 s\nD) 9,72 s;A
-
-3;Qual pais tem mais titulos da\nCopa do Mundo feminina?\nA) Alemanha\nB) Japao\nC) Estados Unidos\nD) Noruega;C
+3;Qual metal e o mais usado\nem fios eletricos?\nA) Ouro\nB) Ferro\nC) Cobre\nD) Prata;C

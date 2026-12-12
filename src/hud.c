@@ -393,12 +393,13 @@ AcaoTela desenharTelaVitoria(Jogo *jogo, EntradaRanking ranking[], int totalRank
         textoCentralizado(linhaRank, cx, yRank + i * (int)(32 * escala), fonteEscalada(20, escala), corLinha);
     }
 
-    // Botao SAIR (tecla ESC, tratada no main.c, ou clique), centralizado embaixo
+    // Botao MENU (tecla ESC, tratada no main.c, ou clique), centralizado embaixo:
+    // volta para a tela inicial, onde da para jogar de novo ou sair
     float larguraBotao = 150.0f * escala, alturaBotao = 46.0f * escala;
-    Rectangle botaoSair = { ((float)GetScreenWidth() - larguraBotao) / 2.0f,
+    Rectangle botaoMenu = { ((float)GetScreenWidth() - larguraBotao) / 2.0f,
                             (float)GetScreenHeight() - 50.0f * escala - alturaBotao, larguraBotao, alturaBotao };
-    bool clicouSair = botaoClicavel(botaoSair, "ESC", "SAIR", false, 1.0f, 1.0f, escala);
-    return clicouSair ? ACAO_SAIR : ACAO_NENHUMA;
+    bool clicouMenu = botaoClicavel(botaoMenu, "ESC", "MENU", false, 1.0f, 1.0f, escala);
+    return clicouMenu ? ACAO_MENU : ACAO_NENHUMA;
 }
 
 // ---------------------------------------------------------------------------

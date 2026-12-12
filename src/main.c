@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include "raylib.h"
 #include <time.h>
+#include <math.h>
 
 #include "estrutura.h"
 #include "jogador.h"
@@ -12,6 +13,8 @@
 #include "hud.h"
 #include "robos.h"
 #include "ranking.h"
+
+#define DURACAO_LANTERNA 10.0f // segundos de luz com a bateria em 100%
 
 
 // Reseta o estado do jogador (vidas cheias, sem bateria nem efeitos ativos).
@@ -110,10 +113,10 @@ int main(void) {
     EntradaRanking listaRanking[MAX_RANKING];
     int totalRanking = 0;
 
-    // "sair" vira true quando o jogador escolhe sair (ESC na tela inicial,
-    // ESC ou SAIR na vitoria). O laco principal termina e a limpeza do final
-    // roda normalmente. (Na pausa e no game over, MENU volta para a tela
-    // inicial; de la, ESC sai.)
+    // "sair" vira true quando o jogador escolhe sair (ESC ou X na tela inicial).
+    // O laco principal termina e a limpeza do final roda normalmente.
+    // (Na pausa, no game over e na vitoria, MENU volta para a tela inicial;
+    // de la, ESC sai.)
     bool sair = false;
     if (carregou_mapa) sair = !telaInicialMostrar(jogo.jogador.nome, 32);
 
@@ -159,11 +162,9 @@ int main(void) {
             voltarMenu = true;
         }
 
-        // --- ESC no game over: voltar ao menu inicial; na vitoria: sair do jogo ---
-        if (jogo.telaAtual == TELA_GAME_OVER && IsKeyPressed(KEY_ESCAPE)) {
+        // --- ESC no game over ou na vitoria: voltar ao menu inicial ---
+        if ((jogo.telaAtual == TELA_GAME_OVER || venceu) && IsKeyPressed(KEY_ESCAPE)) {
             voltarMenu = true;
-        } else if (venceu && IsKeyPressed(KEY_ESCAPE)) {
-            sair = true;
         }
 
         // --- Cronometro: soma o tempo de cada quadro ate o jogador vencer ou dar Game Over ---
@@ -190,17 +191,28 @@ int main(void) {
             tempoPasso += dt;
 
             // --- Ativa a lanterna ao apertar L (se tiver bateria e ainda estiver desligada) ---
+            // Depois de ligada, fica acesa ate a bateria acabar.
+            // "tempoLanterna" > 0 significa LIGADA e diz quantos segundos de luz restam (100% = 10s).
             if (IsKeyPressed(KEY_L) && jogo.jogador.bateria > 0 && jogo.jogador.tempoLanterna <= 0.0f) {
-                jogo.jogador.tempoLanterna = 10.0f;
+                jogo.jogador.tempoLanterna = (jogo.jogador.bateria / 100.0f) * DURACAO_LANTERNA;
             }
 
-            // --- Contagem regressiva apenas depois que L foi pressionado ---
             if (jogo.jogador.tempoLanterna > 0.0f) {
+                // Se a bateria foi recarregada com a lanterna ligada (pilha do chao
+                // ou do professor), o tempo restante acompanha a carga nova
+                float tempoDaCarga = (jogo.jogador.bateria / 100.0f) * DURACAO_LANTERNA;
+                if (tempoDaCarga > jogo.jogador.tempoLanterna + 0.1f) {
+                    jogo.jogador.tempoLanterna = tempoDaCarga;
+                }
+
+                // Descarrega enquanto ligada. Arredonda para cima: so mostra 0%
+                // quando acabar de verdade.
                 jogo.jogador.tempoLanterna -= dt;
-                jogo.jogador.bateria = (int)((jogo.jogador.tempoLanterna / 10.0f) * 100.0f);
                 if (jogo.jogador.tempoLanterna <= 0.0f) {
                     jogo.jogador.tempoLanterna = 0.0f;
                     jogo.jogador.bateria = 0;
+                } else {
+                    jogo.jogador.bateria = (int)ceilf((jogo.jogador.tempoLanterna / DURACAO_LANTERNA) * 100.0f);
                 }
             }
 
@@ -349,7 +361,7 @@ int main(void) {
             // As telas abaixo devolvem o botao clicado com o mouse (AcaoTela);
             // as teclas equivalentes sao lidas aqui mesmo ou no comeco do laco
             if (venceu) {
-                if (desenharTelaVitoria(&jogo, listaRanking, totalRanking) == ACAO_SAIR) sair = true;
+                if (desenharTelaVitoria(&jogo, listaRanking, totalRanking) == ACAO_MENU) voltarMenu = true;
             }
 
             if (jogo.telaAtual == TELA_GAME_OVER) {
@@ -374,8 +386,9 @@ int main(void) {
         if (voltarMenu && !sair) {
             voltarMenu = false;
             StopMusicStream(musicaFundo);
-            reiniciarPartida(&jogo); 
+            reiniciarPartida(&jogo);
             pausado = 0;
+            venceu = 0; // senao a tela de vitoria voltaria por cima da partida nova
 
             // O nome digitado antes continua no campo (da para trocar).
             // ENTER: musica do comeco e a luz acende de novo. ESC ou X: sai.
