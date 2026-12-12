@@ -1,17 +1,49 @@
-1;Qual especificador imprime \num int em C?\nA) %s  B) %d  C) %f D) %w;B
+1;Quantos jogadores de cada time\nficam em quadra no volei?\nA) 5\nB) 6\nC) 7\nD) 11;B
 
-1;Qual operador pega o endereco \nde memoria de uma variavel?\nA) *  B) &  C) %  D) #;B
+1;Qual pais e o maior produtor\nde cafe do mundo?\nA) Colombia\nB) Vietna\nC) Etiopia\nD) Brasil;D
 
-1;Qual comando encerra um loop \nimediatamente em C?\nA) stop  B) exit  C) break  D) end;C
+1;Quantas Copas do Mundo a\nselecao masculina do Brasil\nja venceu?\nA) 5\nB) 4\nC) 6\nD) 3;A
 
-2;Qual funcao libera a memoria\nalocada com malloc?\nA) free\nB) delete\nC) clear\nD) drop;A
+1;Em que ano foi lancado\no primeiro iPhone?\nA) 2005\nB) 2009\nC) 2007\nD) 2010;C
 
-2;Como se declara um ponteiro\npara inteiro em C?\nA) int p\nB) int *p\nC) int &p\nD) ptr int p;B
+1;Qual e a moeda oficial\ndo Japao?\nA) Yuan\nB) Won\nC) Rupia\nD) Iene;D
 
-2;O que acontece se esquecer de\ndar free() apos um malloc()?\nA) Erro de compilacao\nB) Vazamento de memoria\nC) O PC reinicia\nD) Nada;B
+1;Quantas cordas tem um\nviolao tradicional?\nA) 4\nB) 5\nC) 6\nD) 7;C
 
-3;Qual a principal funcao da \nplataforma Eden AI?\nA) Criar imagens 3D\nB) Agrupar conteudos e tutoria de estudos\nC) Compilar codigo C\nD) Formatar o computador;B
+1;Quantas casas tem um\ntabuleiro de xadrez?\nA) 64\nB) 49\nC) 36\nD) 81;A
 
-3;Qual palavra-chave retorna um\nvalor dentro de uma funcao em C?\nA) break\nB) print\nC) return\nD) void;C
+1;Qual app de mensagens tem\num fantasma como icone?\nA) Telegram\nB) Snapchat\nC) Discord\nD) Signal;B
 
-3;Qual palavra-chave cria um apelido\npara uma struct em C?\nA) define\nB) struct\nC) typedef\nD) include;C
+2;Qual instrumento da a nota\npara a orquestra afinar?\nA) Violino\nB) Oboe\nC) Piano\nD) Flauta;B
+
+2;Quantos pontos vale um\ntouchdown no futebol\namericano?\nA) 3\nB) 6\nC) 7\nD) 2;B
+
+2;De qual pais vem o queijo\nparmesao original?\nA) Franca\nB) Suica\nC) Italia\nD) Holanda;C
+
+2;Quem fundou a Microsoft\nao lado de Paul Allen?\nA) Steve Jobs\nB) Elon Musk\nC) Larry Page\nD) Bill Gates;D
+
+2;Qual cidade sediou os Jogos\nOlimpicos de 2016?\nA) Rio de Janeiro\nB) Londres\nC) Toquio\nD) Pequim;A
+
+2;Quantos jogadores de cada time\nficam em quadra no basquete?\nA) 5\nB) 6\nC) 7\nD) 4;A
+
+2;Qual idioma tem mais falantes\nnativos no mundo?\nA) Ingles\nB) Espanhol\nC) Mandarim\nD) Hindi;C
+
+2;Qual rede social ficou famosa\npelo limite de 140 caracteres?\nA) Facebook\nB) Twitter\nC) Orkut\nD) Tumblr;B
+
+3;Qual pais tem mais fusos\nhorarios, contando seus\nterritorios?\nA) Russia\nB) Estados Unidos\nC) China\nD) Franca;D
+
+3;Em que ano foi disputada a\nprimeira Copa do Mundo?\nA) 1922\nB) 1930\nC) 1950\nD) 1934;B
+
+3;Qual moeda digital foi criada\npor Satoshi Nakamoto?\nA) Ethereum\nB) Dogecoin\nC) Litecoin\nD) Bitcoin;D
+
+3;Qual pais tem o maior numero\nde ilhas do mundo?\nA) Filipinas\nB) Suecia\nC) Indonesia\nD) Japao;B
+
+3;De que pais e a fabricante\nde celulares Nokia?\nA) Suecia\nB) Finlandia\nC) Japao\nD) Coreia do Sul;B
+
+3;Quantas teclas tem um\npiano padrao?\nA) 88\nB) 76\nC) 92\nD) 104;A
+
+3;Que bebida so pode ter esse\nnome se vier de uma regiao\nespecifica da Franca?\nA) Prosecco\nB) Cava\nC) Champagne\nD) Lambrusco;C
+
+3;Qual e o recorde mundial\ndos 100 metros rasos?\nA) 9,58 s\nB) 9,85 s\nC) 10,02 s\nD) 9,72 s;A
+
+3;Qual pais tem mais titulos da\nCopa do Mundo feminina?\nA) Alemanha\nB) Japao\nC) Estados Unidos\nD) Noruega;C

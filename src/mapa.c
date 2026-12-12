@@ -256,36 +256,102 @@ void desenharMapa2D(Mapa *mapa, Vector2 origem, int tamanhoCasa) {
     }
 }
 
-// Desenha a escada (saida do andar) na casa do 'S', com degraus
+// Converte um ponto "da escada" para a tela. prof vai de 0 (entrada, onde o
+// jogador pisa) ate 1 (fundo, o degrau mais alto); lado vai de 0 a 1 de uma
+// lateral a outra. Assim o desenho e um so, e so aqui ele gira para o lado
+// em que a escada sobe.
+static Vector2 pontoEscada2D(float x, float y, float t, Direcao sobe, float prof, float lado) {
+    switch (sobe) {
+        case DIR_CIMA:     return (Vector2){ x + lado * t,         y + (1.0f - prof) * t };
+        case DIR_BAIXO:    return (Vector2){ x + lado * t,         y + prof * t };
+        case DIR_ESQUERDA: return (Vector2){ x + (1.0f - prof) * t, y + lado * t };
+        default:           return (Vector2){ x + prof * t,         y + lado * t };
+    }
+}
+
+// Retangulo de prof0..prof1 x lado0..lado1 em coordenadas da escada
+static void retanguloEscada2D(float x, float y, float t, Direcao sobe,
+                              float prof0, float prof1, float lado0, float lado1, Color cor) {
+    Vector2 a = pontoEscada2D(x, y, t, sobe, prof0, lado0);
+    Vector2 b = pontoEscada2D(x, y, t, sobe, prof1, lado1);
+    DrawRectangleRec((Rectangle){ fminf(a.x, b.x), fminf(a.y, b.y), fabsf(b.x - a.x), fabsf(b.y - a.y) }, cor);
+}
+
+// Desenha a escada (saida do andar) na casa do 'S', vista de cima.
+//  bloqueada: degraus de concreto cinza e uma barreira listrada na entrada;
+//  liberada:  a barreira some, as fitas dos degraus acendem em verde, a casa
+//             pulsa e uma seta mostra para onde subir.
 void desenharSaida2D(Mapa *mapa, Vector2 origem, int tamanhoCasa, bool liberada) {
     if(mapa == NULL || mapa->saida.linha < 0) return; // andar sem escada
 
-    // Escada fica cinza enquanto o professor nao foi ajudado e verde quando o jogador pode subir
-    Color claro  = liberada ? (Color){ 0, 210, 90, 255 } : (Color){ 135, 135, 140, 255 };
-    Color escuro = liberada ? (Color){ 0, 105, 45, 255 } : (Color){  65,  65,  70, 255 };
+    const Color VERDE        = { 0, 210, 90, 255 };
+    const Color VERDE_ESCURO = { 0,  70, 32, 255 };
+    const Color CONCRETO     = { 150, 156, 168, 255 };
+    const Color FOSSO        = {  22,  22,  22, 255 }; // vao escuro embaixo dos degraus
 
-    int x = (int)origem.x + mapa->saida.coluna * tamanhoCasa;
-    int y = (int)origem.y + mapa->saida.linha * tamanhoCasa;
+    float x = origem.x + (float)(mapa->saida.coluna * tamanhoCasa);
+    float y = origem.y + (float)(mapa->saida.linha * tamanhoCasa);
+    float t = (float)tamanhoCasa;
 
-    // No minimapa a casa e pequena demais para degraus: so um quadrado
+    // No minimapa a casa e pequena demais para degraus: so um quadrado que
+    // pisca quando liberada, para o jogador achar a saida de longe
     if (tamanhoCasa < DETALHE_MINIMO) {
-        DrawRectangle(x, y, tamanhoCasa, tamanhoCasa, claro);
+        float pulso = 0.6f + 0.4f * sinf((float)GetTime() * 5.0f);
+        DrawRectangleRec((Rectangle){ x, y, t, t }, liberada ? Fade(VERDE, pulso) : CONCRETO);
         return;
     }
 
-    // Borda de 2px para a escada nao encostar nas paredes vizinhas
-    int m = 2;
-    int largura = tamanhoCasa - 2 * m;
-    DrawRectangle(x + m, y + m, largura, largura, escuro);
+    Direcao sobe = mapaDirecaoEscada(mapa);
+    float pulso = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f); // 0..1
 
-    // 4 degraus: o de cima (mais alto) e o mais claro, os de baixo vao
-    // escurecendo. O -1 na altura deixa uma linha escura entre os degraus.
-    int degraus = 4;
-    int altura = largura / degraus;
+    // Fundo: fosso escuro; liberada, ganha um brilho verde que pulsa
+    DrawRectangleRec((Rectangle){ x, y, t, t }, FOSSO);
+    if (liberada) DrawRectangleRec((Rectangle){ x, y, t, t }, Fade(VERDE, 0.15f + 0.20f * pulso));
+
+    // Degraus: vistos de cima, os mais altos (perto do fundo) recebem mais
+    // luz, entao clareiam do primeiro ao ultimo. Cada um tem uma fita na
+    // quina (onde o pe pisa primeiro): laranja de aviso ou verde aceso.
+    const int degraus = 5;
+    const float lado0 = 0.14f, lado1 = 0.86f; // sobra espaco para as muretas
     for (int k = 0; k < degraus; k++) {
-        Color cor = misturarCor(claro, escuro, (float)k / (float)(degraus - 1));
-        DrawRectangle(x + m, y + m + k * altura, largura, altura - 1, cor);
+        float p0 = (float)k / degraus, p1 = (float)(k + 1) / degraus;
+        Color base = liberada ? VERDE_ESCURO : CONCRETO;
+        Color cor  = misturarCor(misturarCor(base, FOSSO, 0.55f), base, (float)k / (float)(degraus - 1));
+
+        retanguloEscada2D(x, y, t, sobe, p0 + 0.02f, p1, lado0, lado1, cor);
+        Color fita = liberada ? misturarCor(VERDE, COR_CESAR_CLARO, 0.35f * pulso) : COR_CESAR_LARANJA;
+        retanguloEscada2D(x, y, t, sobe, p0 + 0.02f, p0 + 0.06f, lado0 + 0.04f, lado1 - 0.04f, fita);
     }
+
+    // Muretas laterais (com a mesma cor das paredes) e corrimao claro em cima
+    retanguloEscada2D(x, y, t, sobe, 0.0f, 1.0f, 0.02f, lado0, COR_PAREDE_SOMBRA);
+    retanguloEscada2D(x, y, t, sobe, 0.0f, 1.0f, 1.0f - lado0, 0.98f, COR_PAREDE_SOMBRA);
+    retanguloEscada2D(x, y, t, sobe, 0.06f, 0.94f, 0.06f, 0.10f, COR_PAREDE_LUZ);
+    retanguloEscada2D(x, y, t, sobe, 0.06f, 0.94f, 0.90f, 0.94f, COR_PAREDE_LUZ);
+
+    if (!liberada) {
+        // Barreira na entrada: faixa listrada laranja/preta
+        const int listras = 6;
+        for (int k = 0; k < listras; k++) {
+            float l0 = 0.04f + 0.92f * (float)k / listras, l1 = 0.04f + 0.92f * (float)(k + 1) / listras;
+            retanguloEscada2D(x, y, t, sobe, 0.0f, 0.12f, l0, l1, (k % 2 == 0) ? COR_CESAR_LARANJA : FOSSO);
+        }
+        return;
+    }
+
+    // Liberada: seta clara apontando para onde a escada sobe. O triangulo e
+    // desenhado nas duas ordens porque a raylib so mostra um dos lados e o
+    // giro de pontoEscada2D as vezes espelha os cantos.
+    Vector2 ponta = pontoEscada2D(x, y, t, sobe, 0.82f, 0.50f);
+    Vector2 esq   = pontoEscada2D(x, y, t, sobe, 0.52f, 0.30f);
+    Vector2 dir   = pontoEscada2D(x, y, t, sobe, 0.52f, 0.70f);
+    Color corSeta = Fade(COR_CESAR_CLARO, 0.75f + 0.25f * pulso);
+    DrawTriangle(ponta, esq, dir, corSeta);
+    DrawTriangle(ponta, dir, esq, corSeta);
+    retanguloEscada2D(x, y, t, sobe, 0.22f, 0.53f, 0.44f, 0.56f, corSeta);
+
+    // Contorno que "respira" em volta da casa
+    DrawRectangleLinesEx((Rectangle){ x, y, t, t }, fmaxf(1.0f, t / 14.0f), Fade(VERDE, 0.5f + 0.5f * pulso));
 }
 
 
@@ -321,6 +387,27 @@ bool mapaCasaBloqueada(Mapa *mapa, int linha, int coluna) {
     // Parede (ou fora do mapa) e moveis (mesa e computador) bloqueiam; o resto e piso
     char c = letraCasa(mapa, linha, coluna);
     return c == '#' || c == 'M' || c == 'C';
+}
+
+// Para que lado a escada sobe. Ela "entra" numa parede: o jogador chega pela
+// casa andavel da frente e os degraus sobem para o lado oposto, onde ha parede.
+// Ex.: escada na parede de cima do mapa (andar 1) sobe para DIR_CIMA; na parede
+// da esquerda (andar 2), para DIR_ESQUERDA. Escada solta no meio de uma sala
+// (andar 3) nao tem parede atras: sobe para cima, o padrao.
+Direcao mapaDirecaoEscada(Mapa *mapa) {
+    if (mapa == NULL || mapa->saida.linha < 0) return DIR_CIMA;
+
+    // Passo de cada direcao, na mesma ordem do enum Direcao (CIMA, BAIXO, ESQUERDA, DIREITA)
+    static const int passoLinha[]  = { -1, 1,  0, 0 };
+    static const int passoColuna[] = {  0, 0, -1, 1 };
+    int l = mapa->saida.linha, c = mapa->saida.coluna;
+
+    for (int d = 0; d < 4; d++) {
+        bool paredeAtras  = ehParede(mapa, l + passoLinha[d], c + passoColuna[d]);
+        bool entradaLivre = !mapaCasaBloqueada(mapa, l - passoLinha[d], c - passoColuna[d]);
+        if (paredeAtras && entradaLivre) return (Direcao)d;
+    }
+    return DIR_CIMA;
 }
 
 // Parede com volume: a casa e pintada como a "tampa" da parede e cada lado

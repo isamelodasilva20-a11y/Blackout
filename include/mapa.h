@@ -47,6 +47,10 @@ void desenharSaida2D(struct Mapa *mapa, Vector2 origem, int tamanhoCasa, bool li
 // true se o jogador NAO pode entrar na casa: fora do mapa, parede ou movel
 bool mapaCasaBloqueada(struct Mapa *mapa, int linha, int coluna);
 
+// Lado para onde os degraus da escada (S) sobem: o lado da parede atras dela,
+// com a entrada na casa andavel oposta. Sem parede atras, sobe para DIR_CIMA.
+Direcao mapaDirecaoEscada(struct Mapa *mapa);
+
 // Tapetes: no arquivo do andar, um retangulo de '=' vira um tapete laranja
 // com a logo do CESAR no meio (andavel, como o piso).
 bool mapaTemTapete(struct Mapa *mapa, int linha, int coluna);

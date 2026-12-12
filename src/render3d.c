@@ -355,25 +355,179 @@ static void desenharComputador3D(float cx, float cz, float luz) {
     DrawCube((Vector3){ cx, 0.63f, cz }, 0.42f, 0.24f, 0.1f, escalarCor(COR_TELA_3D, fmaxf(luz, 0.5f)));
 }
 
-// Escada: 4 degraus subindo em direcao ao norte (-z). Cinza bloqueada, verde liberada.
+// ---- Escada ----------------------------------------------------------------
+// A escada e montada num sistema proprio: u vai de uma lateral a outra (-0.5
+// a 0.5), v vai da entrada (-0.5, onde o jogador chega) ate o fundo (0.5) e
+// y e a altura. pontoEscada gira esse sistema para o lado em que a escada
+// sobe (mapaDirecaoEscada), entao o mesmo desenho serve para os 4 lados.
+//
+//   bloqueada: concreto, fitas laranja de aviso, barreira listrada na frente
+//              e placa vermelha "proibido".
+//   liberada:  barreira some, fitas e placa acendem em verde e um tapete de
+//              luz pulsa no chao da entrada, chamando o jogador.
+
+#define DEGRAUS_ESCADA  5
+#define LARGURA_ESCADA  0.74f   // largura dos degraus (sem as muretas)
+#define SUBIDA_ESCADA   0.75f   // altura do ultimo degrau: abaixo do teto (1.0)
+#define COR_CONCRETO_3D (Color){ 150, 156, 168, 255 }
+#define COR_ESPELHO_3D  (Color){  63,  63,  63, 255 } // frente (espelho) dos degraus
+#define COR_VERDE_3D    (Color){   0, 210,  90, 255 }
+#define COR_VERMELHO_3D (Color){ 200,  35,  35, 255 }
+
+typedef struct {
+    float cx, cz; // centro da casa no mundo
+    float fx, fz; // direcao da subida (tamanho 1, sempre num dos 4 eixos)
+} BaseEscada;
+
+// (u, v, y) da escada -> mundo. O lado e (fz, -fx): com esse sinal a conta e
+// um giro (nao um espelho), entao a ordem anti-horaria dos cantos se mantem.
+static Vector3 pontoEscada(BaseEscada b, float u, float v, float y) {
+    return (Vector3){ b.cx + b.fz * u + b.fx * v, y, b.cz - b.fx * u + b.fz * v };
+}
+
+// Caixa com centro em (u, v), de y ate y + altura. Como a escada so gira de
+// 90 em 90 graus, a caixa continua alinhada aos eixos: largura e profundidade
+// so trocam de eixo. A cor ja vem com a luz aplicada.
+static void blocoEscada(BaseEscada b, float u, float v, float y,
+                        float largura, float profundidade, float altura, Color cor) {
+    Vector3 meio = pontoEscada(b, u, v, y + altura / 2.0f);
+    Vector3 tam  = { fabsf(b.fz) * largura + fabsf(b.fx) * profundidade, altura,
+                     fabsf(b.fx) * largura + fabsf(b.fz) * profundidade };
+    DrawCubeV(meio, tam, cor);
+}
+
+// Barra (cilindro) entre dois pontos da escada: corrimao e postes
+static void barraEscada(BaseEscada b, float u0, float v0, float y0, float u1, float v1, float y1,
+                        float raio, Color cor) {
+    DrawCylinderEx(pontoEscada(b, u0, v0, y0), pontoEscada(b, u1, v1, y1), raio, raio, 8, cor);
+}
+
+// Altura da "linha das quinas" num ponto v: e por onde passa o corrimao
+static float linhaDasQuinas(float v) {
+    float subida = SUBIDA_ESCADA / DEGRAUS_ESCADA;
+    return subida + (v + 0.5f) * SUBIDA_ESCADA;
+}
+
+// Placa suspensa na frente da escada, virada para quem chega.
+// Liberada: verde com seta para cima. Bloqueada: vermelha com um traco (proibido).
+static void desenharPlacaEscada3D(BaseEscada b, bool liberada, float luz, float pulso) {
+    const float v = -0.46f, y0 = 0.80f, alt = 0.12f, larg = 0.36f;
+
+    // Hastes ate o teto e a caixa da placa. Ela tem luz propria: nunca apaga.
+    Color haste = escalarCor(COR_ESPELHO_3D, luz);
+    barraEscada(b, -0.12f, v, y0 + alt, -0.12f, v, ALTURA_PAREDE, 0.006f, haste);
+    barraEscada(b,  0.12f, v, y0 + alt,  0.12f, v, ALTURA_PAREDE, 0.006f, haste);
+
+    Color fundo = liberada ? escalarCor(COR_VERDE_3D, fmaxf(luz, 0.75f + 0.25f * pulso))
+                           : escalarCor(COR_VERMELHO_3D, fmaxf(luz, 0.4f));
+    blocoEscada(b, 0.0f, v, y0, larg, 0.03f, alt, fundo);
+
+    // Simbolo branco colado na frente da placa (um pouquinho para fora)
+    Color branco = escalarCor(COR_CLARO_3D, fmaxf(luz, 0.8f));
+    float frente = v - 0.017f;
+    if (!liberada) {
+        blocoEscada(b, 0.0f, frente, y0 + 0.05f, 0.16f, 0.004f, 0.024f, branco);
+        return;
+    }
+    blocoEscada(b, 0.0f, frente, y0 + 0.02f, 0.03f, 0.004f, 0.045f, branco); // haste da seta
+    Vector3 ponta = pontoEscada(b,  0.00f, frente, y0 + 0.105f);
+    Vector3 esq   = pontoEscada(b, -0.06f, frente, y0 + 0.06f);
+    Vector3 dir   = pontoEscada(b,  0.06f, frente, y0 + 0.06f);
+    // As duas ordens: a raylib descarta o lado de tras de cada triangulo
+    DrawTriangle3D(ponta, esq, dir, branco);
+    DrawTriangle3D(ponta, dir, esq, branco);
+}
+
+// Barreira na entrada enquanto o professor nao foi ajudado: dois postes e uma
+// travessa com listras laranja/preto (como as de obra)
+static void desenharBarreiraEscada3D(BaseEscada b, float luz) {
+    const float v = -0.58f, meia = 0.36f, yBarra = 0.40f, altBarra = 0.06f;
+    const int listras = 8;
+
+    Color poste = escalarCor(COR_ESPELHO_3D, luz);
+    for (int s = -1; s <= 1; s += 2) {
+        barraEscada(b, s * meia, v, 0.0f, s * meia, v, 0.5f, 0.022f, poste);
+        barraEscada(b, s * meia, v, 0.0f, s * meia, v, 0.02f, 0.06f, poste); // base
+    }
+    for (int k = 0; k < listras; k++) {
+        float largura = 2.0f * meia / listras;
+        float u = -meia + largura * ((float)k + 0.5f);
+        Color cor = (k % 2 == 0) ? escalarCor(COR_LARANJA_3D, fmaxf(luz, 0.35f)) : escalarCor(COR_TETO_3D, luz);
+        blocoEscada(b, u, v, yBarra, largura, 0.03f, altBarra, cor);
+    }
+}
+
 static void desenharEscada3D(Mapa *mapa, bool liberada) {
     if (mapa->saida.linha < 0) return;
 
     float cx = centro(mapa->saida.coluna);
     float cz = centro(mapa->saida.linha);
     float luz = luzEm(cx, cz);
-    if (luz <= 0.0f) return;              // longe demais: nao desenha
-    if (liberada) luz = fmaxf(luz, 0.6f); // verde liberada brilha no escuro
+    if (luz <= 0.0f) return; // longe demais: nao desenha
 
-    Color claro  = liberada ? (Color){ 0, 210, 90, 255 } : (Color){ 135, 135, 140, 255 };
-    Color escuro = liberada ? (Color){ 0, 105, 45, 255 } : (Color){  65,  65,  70, 255 };
+    // Direcao da subida no mundo: o angulo de cada Direcao ja e usado pela camera
+    Direcao sobe = mapaDirecaoEscada(mapa);
+    BaseEscada b = { cx, cz, roundf(cosf(ANGULO[sobe])), roundf(sinf(ANGULO[sobe])) };
 
-    for (int k = 0; k < 4; k++) {
-        float altura = 0.1f * (float)(k + 1);          // cada degrau e 0.1 mais alto
-        float z = cz + 0.375f - (float)k * 0.25f;      // e fica 0.25 mais para tras
-        Color cor = (k % 2 == 0) ? claro : escuro;     // degraus alternam de cor
-        cuboComBorda((Vector3){ cx, altura / 2.0f, z }, (Vector3){ 0.9f, altura, 0.25f }, cor, escuro, luz);
+    float pulso = 0.5f + 0.5f * sinf((float)GetTime() * 4.0f); // 0..1
+    float prof   = 1.0f / DEGRAUS_ESCADA;          // profundidade de cada degrau
+    float subida = SUBIDA_ESCADA / DEGRAUS_ESCADA; // altura de cada degrau
+    float meia   = LARGURA_ESCADA / 2.0f;
+
+    Color espelho  = escalarCor(COR_ESPELHO_3D, luz);
+    Color concreto = escalarCor(COR_CONCRETO_3D, luz);
+    Color mureta   = escalarCor(COR_PAREDE_3D, luz * 0.85f);
+    Color fita     = liberada ? escalarCor(COR_VERDE_3D, fmaxf(luz, 0.55f + 0.45f * pulso))
+                              : escalarCor(COR_LARANJA_3D, luz);
+
+    for (int k = 0; k < DEGRAUS_ESCADA; k++) {
+        float v    = -0.5f + prof * ((float)k + 0.5f); // centro do degrau
+        float topo = subida * (float)(k + 1);
+
+        // Corpo do degrau: a frente escura (espelho) e o que separa um degrau do outro
+        blocoEscada(b, 0.0f, v, 0.0f, LARGURA_ESCADA, prof, topo - 0.025f, espelho);
+        // Piso do degrau, um pouco saliente para a frente (bocel), com aresta marcada
+        Vector3 meioPiso = pontoEscada(b, 0.0f, v - 0.015f, topo - 0.0125f);
+        Vector3 tamPiso  = { fabsf(b.fz) * LARGURA_ESCADA + fabsf(b.fx) * (prof + 0.03f), 0.025f,
+                             fabsf(b.fx) * LARGURA_ESCADA + fabsf(b.fz) * (prof + 0.03f) };
+        DrawCubeV(meioPiso, tamPiso, concreto);
+        DrawCubeWiresV(meioPiso, tamPiso, espelho);
+        // Fita antiderrapante abracando a quina (em cima e na frente do bocel),
+        // para aparecer tambem nos degraus acima da altura dos olhos. Sai 2 mm
+        // para fora do piso, senao a placa de video "briga" entre os dois.
+        float quina = v - prof / 2.0f - 0.03f;
+        blocoEscada(b, 0.0f, quina + 0.018f, topo - 0.025f, LARGURA_ESCADA - 0.08f, 0.04f, 0.029f, fita);
+        // Muretas dos lados, em degraus, um pouco mais altas que os pisos
+        for (int s = -1; s <= 1; s += 2) {
+            blocoEscada(b, (float)s * (meia + 0.04f), v, 0.0f, 0.08f, prof, topo + 0.05f, mureta);
+        }
     }
+
+    // Corrimao paralelo a linha das quinas, apoiado em dois postes por lado.
+    // Termina antes do fundo para nao furar o teto.
+    Color metal = escalarCor(COR_CLARO_3D, luz * 0.8f);
+    const float vIni = -0.42f, vFim = 0.18f, acima = 0.24f;
+    for (int s = -1; s <= 1; s += 2) {
+        float u = (float)s * (meia + 0.04f);
+        float yIni = linhaDasQuinas(vIni) + acima, yFim = linhaDasQuinas(vFim) + acima;
+        barraEscada(b, u, vIni, yIni, u, vFim, yFim, 0.018f, metal);
+        barraEscada(b, u, vIni, subida + 0.05f, u, vIni, yIni, 0.012f, metal);
+        barraEscada(b, u, vFim, subida * 4.0f + 0.05f, u, vFim, yFim, 0.012f, metal);
+    }
+
+    desenharPlacaEscada3D(b, liberada, luz, pulso);
+
+    if (!liberada) {
+        desenharBarreiraEscada3D(b, luz);
+        return;
+    }
+
+    // Tapete de luz verde e transparente no chao da casa da frente
+    Color brilho = escalarCor(COR_VERDE_3D, 1.0f);
+    brilho.a = (unsigned char)(50.0f + 70.0f * pulso);
+    Vector3 c0 = pontoEscada(b, -meia, -1.0f, 0.012f), c1 = pontoEscada(b, -meia, -0.53f, 0.012f);
+    Vector3 c2 = pontoEscada(b,  meia, -0.53f, 0.012f), c3 = pontoEscada(b,  meia, -1.0f, 0.012f);
+    desenharQuad(c0, c1, c2, c3, brilho);
 }
 
 // Professor: seleciona dinamicamente a pose (0 = Normal, 1 = Joinha) no array bidimensional [3][2]
